@@ -1,5 +1,4 @@
 <?php
-session_start();
 include '../includes/config.php';
 include '../includes/auth.php';
 include '../includes/functions.php';
@@ -7,22 +6,48 @@ include '../includes/functions.php';
 // Cek role user
 checkRole('siswa');
 
-// Ambil data siswa
+// Ambil data siswa (perbaikan query)
 $id_user = $_SESSION['id_user'];
-$siswa_sql = "SELECT s.*, u.jenis_kelamin FROM siswa s JOIN users u ON s.id_user = u.id_user WHERE s.id_user = $id_user";
+$siswa_sql = "SELECT s.*, u.* 
+              FROM users u
+              LEFT JOIN siswa s ON s.id_user = u.id_user 
+              WHERE u.id_user = '$id_user'";
 $siswa_result = mysqli_query($conn, $siswa_sql);
+
+// Debug untuk memeriksa query
+if (!$siswa_result) {
+    die("Error dalam query: " . mysqli_error($conn));
+}
+
 $siswa = mysqli_fetch_assoc($siswa_result);
 
-// Ambil data semua siswa
-$all_siswa_sql = "SELECT s.*, u.nama, u.jenis_kelamin FROM siswa s JOIN users u ON s.id_user = u.id_user";
+// Debug untuk memeriksa data
+if (!$siswa) {
+    // Tampilkan informasi debug
+    echo "Debug info:<br>";
+    echo "ID User: " . $id_user . "<br>";
+    echo "Query SQL: " . $siswa_sql . "<br>";
+    die("Data siswa tidak ditemukan dalam database");
+}
+
+// Ambil data semua siswa (perbaikan query)
+$all_siswa_sql = "SELECT u.nama, s.kelas 
+                  FROM users u
+                  LEFT JOIN siswa s ON s.id_user = u.id_user
+                  WHERE u.role = 'siswa'";
 $all_siswa_result = mysqli_query($conn, $all_siswa_sql);
 
-// Ambil data semua guru
-$all_guru_sql = "SELECT g.*, u.nama, u.jenis_kelamin FROM guru g JOIN users u ON g.id_user = u.id_user";
+// Ambil data semua guru (perbaikan query)
+$all_guru_sql = "SELECT u.nama, g.mata_pelajaran 
+                 FROM users u
+                 LEFT JOIN guru g ON g.id_user = u.id_user
+                 WHERE u.role = 'guru'";
 $all_guru_result = mysqli_query($conn, $all_guru_sql);
 
 // Tentukan warna background
-$bg_class = ($siswa['jenis_kelamin'] == "Laki-laki") ? "bg-laki-laki" : "bg-perempuan";
+$bg_class = isset($siswa['jenis_kelamin']) ?
+    (($siswa['jenis_kelamin'] == "Laki-laki") ? "bg-laki-laki" : "bg-perempuan") :
+    "bg-default";
 ?>
 
 <!DOCTYPE html>
@@ -43,8 +68,8 @@ $bg_class = ($siswa['jenis_kelamin'] == "Laki-laki") ? "bg-laki-laki" : "bg-pere
         <div class="sidebar">
             <div class="user-info">
                 <i class="bi bi-person-circle fs-1"></i>
-                <h4><?php echo $siswa['nama_siswa']; ?></h4>
-                <p>Kelas: <?php echo $siswa['kelas']; ?></p>
+                <h4><?php echo isset($siswa['nama']) ? htmlspecialchars($siswa['nama']) : 'Nama tidak tersedia'; ?></h4>
+                <p>Kelas: <?php echo isset($siswa['kelas']) ? htmlspecialchars($siswa['kelas']) : 'Kelas tidak tersedia'; ?></p>
             </div>
             <a href="logout.php" class="btn logout-btn">
                 <i class="bi bi-box-arrow-right"></i> Logout
@@ -54,7 +79,7 @@ $bg_class = ($siswa['jenis_kelamin'] == "Laki-laki") ? "bg-laki-laki" : "bg-pere
         <!-- Main Content -->
         <div class="main-content">
             <div class="welcome-alert">
-                <h4><i class="bi bi-emoji-smile"></i> Hai, <?php echo $siswa['nama_siswa']; ?> 👋</h4>
+                <h4><i class="bi bi-emoji-smile"></i> Hai, <?php echo isset($siswa['nama']) ? htmlspecialchars($siswa['nama']) : 'Siswa'; ?> 👋</h4>
                 <p class="mb-0">Selamat belajar!</p>
             </div>
 
@@ -78,8 +103,8 @@ $bg_class = ($siswa['jenis_kelamin'] == "Laki-laki") ? "bg-laki-laki" : "bg-pere
                                         while ($row = mysqli_fetch_assoc($all_siswa_result)) {
                                             echo "<tr>";
                                             echo "<td>" . $no++ . "</td>";
-                                            echo "<td>" . $row['nama_siswa'] . "</td>";
-                                            echo "<td>" . $row['kelas'] . "</td>";
+                                            echo "<td>" . htmlspecialchars($row['nama']) . "</td>";
+                                            echo "<td>" . htmlspecialchars($row['kelas']) . "</td>";
                                             echo "</tr>";
                                         }
                                     } else {
@@ -108,8 +133,8 @@ $bg_class = ($siswa['jenis_kelamin'] == "Laki-laki") ? "bg-laki-laki" : "bg-pere
                                     if (mysqli_num_rows($all_guru_result) > 0) {
                                         while ($row = mysqli_fetch_assoc($all_guru_result)) {
                                             echo "<tr>";
-                                            echo "<td>" . $row['nama_guru'] . "</td>";
-                                            echo "<td>" . $row['mata_pelajaran'] . "</td>";
+                                            echo "<td>" . htmlspecialchars($row['nama']) . "</td>";
+                                            echo "<td>" . htmlspecialchars($row['mata_pelajaran']) . "</td>";
                                             echo "</tr>";
                                         }
                                     } else {
