@@ -19,8 +19,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $username = clean_input($_POST['username']);
     $password = clean_input($_POST['password']);
     $nama = clean_input($_POST['nama']);
-    $jenis_kelamin = clean_input($_POST['jenis_kelamin']);
     $role = clean_input($_POST['role']);
+    $kode = clean_input($_POST['kode']); // NIS atau NIP
 
     // Cek apakah username sudah ada
     $check_sql = "SELECT * FROM users WHERE username = '$username'";
@@ -30,24 +30,18 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $error = "Username sudah digunakan";
     } else {
         // Insert data ke tabel users
-        $sql = "INSERT INTO users (username, password, nama, jenis_kelamin, role) 
-                VALUES ('$username', '$password', '$nama', '$jenis_kelamin', '$role')";
-
+        $sql = "INSERT INTO users (username, password, role) VALUES ('$username', '$password', '$role')";
         if (mysqli_query($conn, $sql)) {
             $id_user = mysqli_insert_id($conn);
 
             // Jika role adalah guru, tambahkan data ke tabel guru
             if ($role == 'guru') {
-                $mata_pelajaran = clean_input($_POST['mata_pelajaran']);
-                $guru_sql = "INSERT INTO guru (id_user, nama_guru, mata_pelajaran) 
-                             VALUES ('$id_user', '$nama', '$mata_pelajaran')";
+                $guru_sql = "INSERT INTO guru (user_id, nama, NIP) VALUES ('$id_user', '$nama', '$kode')";
                 mysqli_query($conn, $guru_sql);
             }
             // Jika role adalah siswa, tambahkan data ke tabel siswa
             else if ($role == 'siswa') {
-                $kelas = clean_input($_POST['kelas']);
-                $siswa_sql = "INSERT INTO siswa (id_user, nama_siswa, kelas) 
-                              VALUES ('$id_user', '$nama', '$kelas')";
+                $siswa_sql = "INSERT INTO siswa (user_id, nama, NIS) VALUES ('$id_user', '$nama', '$kode')";
                 mysqli_query($conn, $siswa_sql);
             }
 
@@ -113,19 +107,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                             </div>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label">Jenis Kelamin</label>
-                            <div class="d-flex gap-3">
-                                <div class="form-check">
-                                    <input class="form-check-input" type="radio" name="jenis_kelamin" id="laki" value="Laki-laki" required>
-                                    <label class="form-check-label" for="laki">Laki-laki</label>
-                                </div>
-                                <div class="form-check">
-                                    <input class="form-check-input" type="radio" name="jenis_kelamin" id="perempuan" value="Perempuan" required>
-                                    <label class="form-check-label" for="perempuan">Perempuan</label>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="mb-3">
                             <label for="role" class="form-label">Daftar Sebagai</label>
                             <select class="form-select" id="role" name="role" required>
                                 <option value="">-- Pilih Role --</option>
@@ -133,13 +114,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                                 <option value="siswa">Siswa</option>
                             </select>
                         </div>
-                        <div id="guruFields" class="mb-3" style="display: none;">
-                            <label for="mata_pelajaran" class="form-label">Mata Pelajaran</label>
-                            <input type="text" class="form-control" id="mata_pelajaran" name="mata_pelajaran">
-                        </div>
-                        <div id="siswaFields" class="mb-3" style="display: none;">
-                            <label for="kelas" class="form-label">Kelas</label>
-                            <input type="text" class="form-control" id="kelas" name="kelas">
+                        <div id="kodeFields" class="mb-3" style="display: none;">
+                            <label id="kodeLabel" class="form-label"></label>
+                            <input type="text" class="form-control" id="kode" name="kode">
                         </div>
                         <div class="d-grid">
                             <button type="submit" class="btn btn-primary">Register</button>
@@ -157,24 +134,20 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     <script src="assets/js/script.js"></script>
     <script>
         document.getElementById('role').addEventListener('change', function() {
-            const guruFields = document.getElementById('guruFields');
-            const siswaFields = document.getElementById('siswaFields');
+            const kodeFields = document.getElementById('kodeFields');
+            const kodeLabel = document.getElementById('kodeLabel');
 
             if (this.value === 'guru') {
-                guruFields.style.display = 'block';
-                siswaFields.style.display = 'none';
-                document.getElementById('mata_pelajaran').setAttribute('required', 'required');
-                document.getElementById('kelas').removeAttribute('required');
+                kodeFields.style.display = 'block';
+                kodeLabel.textContent = 'NIP';
+                document.getElementById('kode').setAttribute('required', 'required');
             } else if (this.value === 'siswa') {
-                guruFields.style.display = 'none';
-                siswaFields.style.display = 'block';
-                document.getElementById('mata_pelajaran').removeAttribute('required');
-                document.getElementById('kelas').setAttribute('required', 'required');
+                kodeFields.style.display = 'block';
+                kodeLabel.textContent = 'NIS';
+                document.getElementById('kode').setAttribute('required', 'required');
             } else {
-                guruFields.style.display = 'none';
-                siswaFields.style.display = 'none';
-                document.getElementById('mata_pelajaran').removeAttribute('required');
-                document.getElementById('kelas').removeAttribute('required');
+                kodeFields.style.display = 'none';
+                document.getElementById('kode').removeAttribute('required');
             }
         });
     </script>

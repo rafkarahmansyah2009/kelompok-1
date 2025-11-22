@@ -8,10 +8,10 @@ if (!isset($_SESSION['id_user'])) {
 }
 
 // Fungsi untuk mengecek role user
-function checkRole($role) {
-    if ($_SESSION['role'] != $role) {
+function checkRole($role)
+{
+    if (!isset($_SESSION['role']) || $_SESSION['role'] != $role) {
         header("Location: ../index.php");
         exit();
     }
 }
-?>

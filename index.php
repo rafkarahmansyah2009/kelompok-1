@@ -19,15 +19,14 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $username = clean_input($_POST['username']);
     $password = clean_input($_POST['password']);
 
+    // Kolom di database kamu: id, username, password, role
     $sql = "SELECT * FROM users WHERE username = '$username' AND password = '$password'";
     $result = mysqli_query($conn, $sql);
 
     if (mysqli_num_rows($result) == 1) {
         $row = mysqli_fetch_assoc($result);
-        $_SESSION['id_user'] = $row['id_user'];
+        $_SESSION['id_user'] = $row['id']; // Sesuai dengan kolom di DB
         $_SESSION['username'] = $row['username'];
-        $_SESSION['nama'] = $row['nama'];
-        $_SESSION['jenis_kelamin'] = $row['jenis_kelamin'];
         $_SESSION['role'] = $row['role'];
 
         if ($row['role'] == 'guru') {

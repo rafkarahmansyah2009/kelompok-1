@@ -8,25 +8,25 @@ checkRole('guru');
 
 // Ambil data guru
 $id_user = $_SESSION['id_user'];
-$guru_sql = "SELECT g.*, u.* 
+$guru_sql = "SELECT g.*, u.username, u.role 
              FROM users u
-             LEFT JOIN guru g ON g.id_user = u.id_user 
-             WHERE u.id_user = '$id_user'";
+             LEFT JOIN guru g ON g.user_id = u.id 
+             WHERE u.id = '$id_user'";
 $guru_result = mysqli_query($conn, $guru_sql);
 $guru = mysqli_fetch_assoc($guru_result);
 
 // Ambil data semua siswa
-$all_siswa_sql = "SELECT u.nama, s.kelas 
-                  FROM users u
-                  JOIN siswa s ON s.id_user = u.id_user
+$all_siswa_sql = "SELECT s.nama, s.NIS 
+                  FROM siswa s
+                  JOIN users u ON s.user_id = u.id
                   WHERE u.role = 'siswa'
-                  ORDER BY s.kelas, u.nama";
+                  ORDER BY s.nama";
 $all_siswa_result = mysqli_query($conn, $all_siswa_sql);
 
 // Ambil data semua guru
-$all_guru_sql = "SELECT u.nama, g.mata_pelajaran 
-                 FROM users u
-                 JOIN guru g ON g.id_user = u.id_user
+$all_guru_sql = "SELECT g.nama, g.NIP 
+                 FROM guru g
+                 JOIN users u ON g.user_id = u.id
                  WHERE u.role = 'guru'";
 $all_guru_result = mysqli_query($conn, $all_guru_sql);
 ?>
@@ -43,14 +43,16 @@ $all_guru_result = mysqli_query($conn, $all_guru_sql);
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
 </head>
 
-<body class="<?php echo isset($guru['jenis_kelamin']) ? ($guru['jenis_kelamin'] == 'Laki-laki' ? 'bg-laki-laki' : 'bg-perempuan') : 'bg-default'; ?>">
+<body class="bg-default">
     <div class="dashboard-wrapper">
         <!-- Sidebar -->
         <div class="sidebar">
+            <div class="sidebar-logo">
+                <img src="../assets/img/logo.jpeg" alt="Logo Sekolah" class="logo-dashboard">
+            </div>
             <div class="user-info">
-                <i class="bi bi-person-circle fs-1"></i>
-                <h4><?php echo isset($guru['nama']) ? htmlspecialchars($guru['nama']) : 'Nama tidak tersedia'; ?></h4>
-                <p><?php echo isset($guru['mata_pelajaran']) ? htmlspecialchars($guru['mata_pelajaran']) : 'Mata Pelajaran tidak tersedia'; ?></p>
+                <h4><?php echo htmlspecialchars($guru['nama']); ?></h4>
+                <p>NIP: <?php echo htmlspecialchars($guru['NIP']); ?></p>
             </div>
             <a href="logout.php" class="btn logout-btn">
                 <i class="bi bi-box-arrow-right"></i> Logout
@@ -60,7 +62,7 @@ $all_guru_result = mysqli_query($conn, $all_guru_sql);
         <!-- Main Content -->
         <div class="main-content">
             <div class="welcome-alert">
-                <h4><i class="bi bi-emoji-smile"></i> Selamat datang, <?php echo isset($guru['nama']) ? htmlspecialchars($guru['nama']) : 'Guru'; ?> 👋</h4>
+                <h4><i class="bi bi-emoji-smile"></i> Selamat datang, <?php echo htmlspecialchars($guru['nama']); ?> 👋</h4>
                 <p class="mb-0">Semoga hari Anda menyenangkan!</p>
             </div>
 
@@ -74,7 +76,7 @@ $all_guru_result = mysqli_query($conn, $all_guru_sql);
                                     <tr>
                                         <th>NO</th>
                                         <th>NAMA SISWA</th>
-                                        <th>KELAS</th>
+                                        <th>NIS</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -85,7 +87,7 @@ $all_guru_result = mysqli_query($conn, $all_guru_sql);
                                             echo "<tr>";
                                             echo "<td>" . $no++ . "</td>";
                                             echo "<td>" . htmlspecialchars($row['nama']) . "</td>";
-                                            echo "<td>" . htmlspecialchars($row['kelas']) . "</td>";
+                                            echo "<td>" . htmlspecialchars($row['NIS']) . "</td>";
                                             echo "</tr>";
                                         }
                                     } else {
@@ -106,7 +108,7 @@ $all_guru_result = mysqli_query($conn, $all_guru_sql);
                                 <thead>
                                     <tr>
                                         <th>NAMA</th>
-                                        <th>MAPEL</th>
+                                        <th>NIP</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -115,7 +117,7 @@ $all_guru_result = mysqli_query($conn, $all_guru_sql);
                                         while ($row = mysqli_fetch_assoc($all_guru_result)) {
                                             echo "<tr>";
                                             echo "<td>" . htmlspecialchars($row['nama']) . "</td>";
-                                            echo "<td>" . htmlspecialchars($row['mata_pelajaran']) . "</td>";
+                                            echo "<td>" . htmlspecialchars($row['NIP']) . "</td>";
                                             echo "</tr>";
                                         }
                                     } else {

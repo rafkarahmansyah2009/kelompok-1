@@ -1,195 +1,154 @@
-/* Import Font Google */
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+/* FONT */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap');
 
-/* Global Styles */
+/* ===== GLOBAL ===== */
 body {
-    font-family: 'Poppins', sans-serif;
-    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-    min-height: 100vh;
+  font-family: 'Poppins', sans-serif;
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
 }
 
-/* Auth Pages (Login & Register) Background */
+/* ===== LOGIN & REGISTER (logo.jpeg background) ===== */
 .auth-container {
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
+  min-height: 100vh;
+  background: url('../img/img-dashboard.jpg') center center / contain no-repeat fixed,
+              linear-gradient(135deg, #f0f2f5 0%, #dfe9f3 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 30px;
 }
 
 .auth-card {
-    border: none;
-    border-radius: 15px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-    overflow: hidden;
-    backdrop-filter: blur(10px);
-    background: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 15px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+  backdrop-filter: blur(10px);
 }
 
 .auth-card .card-header {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
-    border: none;
-    padding: 2rem;
-    text-align: center;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  text-align: center;
+  padding: 1.5rem;
+  border-bottom: none;
 }
 
-.auth-card .card-header h3 {
-    font-weight: 600;
-    margin: 0;
+.auth-card h3 {
+  font-weight: 600;
+  margin-top: 10px;
 }
 
+/* ===== BUTTONS & INPUT ===== */
 .form-control {
-    border-radius: 10px;
-    border: 1px solid #e0e0e0;
-    padding: 12px 15px;
-    transition: all 0.3s ease;
+  border-radius: 10px;
+  padding: 12px;
+  border: 1px solid #ccc;
 }
 
 .form-control:focus {
-    border-color: #667eea;
-    box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+  border-color: #667eea;
+  box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
 }
 
 .btn-primary {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    border: none;
-    border-radius: 10px;
-    padding: 12px;
-    font-weight: 600;
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border: none;
+  border-radius: 10px;
+  padding: 10px;
+  font-weight: 600;
 }
 
-.btn-primary:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
-}
-
-/* Dashboard Styles */
+/* ===== DASHBOARD ===== */
 .dashboard-wrapper {
-    display: flex;
-    min-height: 100vh;
+  display: flex;
+  min-height: 100vh;
 }
 
 /* Sidebar */
 .sidebar {
-    width: 280px;
-    background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
-    color: white;
-    padding: 2rem 1.5rem;
-    display: flex;
-    flex-direction: column;
-    box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+  width: 260px;
+  background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
+  color: #fff;
+  padding: 2rem 1.2rem;
+  display: flex;
+  flex-direction: column;
 }
 
 .sidebar .user-info {
-    text-align: center;
-    margin-bottom: 2rem;
-    padding-bottom: 1.5rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
-}
-
-.sidebar .user-info h4 {
-    font-weight: 600;
-    margin-top: 0.5rem;
-}
-
-.sidebar .user-info p {
-    margin: 0;
-    opacity: 0.9;
-    font-size: 0.9rem;
+  text-align: center;
+  margin-bottom: 2rem;
+  border-bottom: 1px solid rgba(255,255,255,0.2);
+  padding-bottom: 1rem;
 }
 
 .sidebar .logout-btn {
-    margin-top: auto;
-    width: 100%;
-    background: rgba(255, 255, 255, 0.2);
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    color: white;
-    border-radius: 10px;
-    padding: 10px;
-    transition: background 0.3s ease;
+  margin-top: auto;
+  background: rgba(255,255,255,0.2);
+  border: 1px solid rgba(255,255,255,0.3);
+  color: white;
+  border-radius: 10px;
+  padding: 10px;
 }
 
 .sidebar .logout-btn:hover {
-    background: rgba(255, 255, 255, 0.3);
-    color: white;
+  background: rgba(255,255,255,0.35);
 }
 
-/* Main Content */
+/* ===== MAIN CONTENT (img-dashboard.jpg background) ===== */
 .main-content {
-    flex-grow: 1;
-    padding: 2rem;
-    background-color: #f8f9fa;
+  flex-grow: 1;
+  padding: 2rem;
+  background: url('../img/img-dashboard.jpg') center center / cover no-repeat fixed;
+  position: relative;
+  z-index: 1;
 }
 
-/* Welcome Alert */
+/* Overlay supaya teks jelas */
+.main-content::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(255, 255, 255, 0.85);
+  z-index: -1;
+}
+
+/* ===== WELCOME CARD ===== */
 .welcome-alert {
-    background: white;
-    border-radius: 15px;
-    padding: 1.5rem 2rem;
-    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
-    border-left: 5px solid #667eea;
-    margin-bottom: 2rem;
+  background: #fff;
+  border-radius: 15px;
+  padding: 1.5rem 2rem;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+  margin-bottom: 2rem;
+  border-left: 5px solid #667eea;
 }
 
-.welcome-alert h4 {
-    color: #333;
-    font-weight: 600;
-}
-
-/* Data Cards */
+/* ===== DATA CARD ===== */
 .data-card {
-    background: white;
-    border-radius: 15px;
-    padding: 1.5rem;
-    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
-    margin-bottom: 2rem;
+  background: white;
+  border-radius: 15px;
+  padding: 1.5rem;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+  margin-bottom: 2rem;
 }
 
-.data-card h5 {
-    font-weight: 600;
-    color: #333;
-    margin-bottom: 1.5rem;
-    padding-bottom: 0.75rem;
-    border-bottom: 2px solid #f0f0f0;
-}
-
-/* Table Styles */
-.table-custom {
-    border-radius: 10px;
-    overflow: hidden;
-}
-
+/* ===== TABLE ===== */
 .table-custom thead th {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
-    font-weight: 500;
-    border: none;
-    text-transform: uppercase;
-    font-size: 0.85rem;
-    letter-spacing: 0.5px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #fff;
+  border: none;
 }
 
-.table-custom tbody tr {
-    transition: all 0.2s ease;
-}
-
-.table-custom tbody tr:hover {
-    background-color: #f8f9fa;
-    transform: scale(1.01);
-}
-
-.table-custom tbody td {
-    vertical-align: middle;
-    border-color: #f0f0f0;
-}
-
-/* Gender-based background for dashboard */
+/* ===== GENDER COLORS ===== */
 .bg-laki-laki {
-    background: linear-gradient(135deg, #a8d8ff 0%, #d0ebff 100%) !important;
+  background: linear-gradient(135deg, #a8d8ff 0%, #d0ebff 100%) !important;
 }
 
 .bg-perempuan {
-    background: linear-gradient(135deg, #ffc2d1 0%, #ffe0e9 100%) !important;
+  background: linear-gradient(135deg, #ffc2d1 0%, #ffe0e9 100%) !important;
 }

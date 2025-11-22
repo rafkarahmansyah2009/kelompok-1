@@ -6,48 +6,28 @@ include '../includes/functions.php';
 // Cek role user
 checkRole('siswa');
 
-// Ambil data siswa (perbaikan query)
+// Ambil data siswa
 $id_user = $_SESSION['id_user'];
-$siswa_sql = "SELECT s.*, u.* 
+$siswa_sql = "SELECT s.*, u.username, u.role 
               FROM users u
-              LEFT JOIN siswa s ON s.id_user = u.id_user 
-              WHERE u.id_user = '$id_user'";
+              LEFT JOIN siswa s ON s.user_id = u.id 
+              WHERE u.id = '$id_user'";
 $siswa_result = mysqli_query($conn, $siswa_sql);
-
-// Debug untuk memeriksa query
-if (!$siswa_result) {
-    die("Error dalam query: " . mysqli_error($conn));
-}
-
 $siswa = mysqli_fetch_assoc($siswa_result);
 
-// Debug untuk memeriksa data
-if (!$siswa) {
-    // Tampilkan informasi debug
-    echo "Debug info:<br>";
-    echo "ID User: " . $id_user . "<br>";
-    echo "Query SQL: " . $siswa_sql . "<br>";
-    die("Data siswa tidak ditemukan dalam database");
-}
-
-// Ambil data semua siswa (perbaikan query)
-$all_siswa_sql = "SELECT u.nama, s.kelas 
-                  FROM users u
-                  LEFT JOIN siswa s ON s.id_user = u.id_user
+// Ambil semua siswa
+$all_siswa_sql = "SELECT s.nama, s.NIS 
+                  FROM siswa s
+                  JOIN users u ON s.user_id = u.id
                   WHERE u.role = 'siswa'";
 $all_siswa_result = mysqli_query($conn, $all_siswa_sql);
 
-// Ambil data semua guru (perbaikan query)
-$all_guru_sql = "SELECT u.nama, g.mata_pelajaran 
-                 FROM users u
-                 LEFT JOIN guru g ON g.id_user = u.id_user
+// Ambil semua guru
+$all_guru_sql = "SELECT g.nama, g.NIP 
+                 FROM guru g
+                 JOIN users u ON g.user_id = u.id
                  WHERE u.role = 'guru'";
 $all_guru_result = mysqli_query($conn, $all_guru_sql);
-
-// Tentukan warna background
-$bg_class = isset($siswa['jenis_kelamin']) ?
-    (($siswa['jenis_kelamin'] == "Laki-laki") ? "bg-laki-laki" : "bg-perempuan") :
-    "bg-default";
 ?>
 
 <!DOCTYPE html>
@@ -62,14 +42,17 @@ $bg_class = isset($siswa['jenis_kelamin']) ?
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
 </head>
 
-<body class="<?php echo $bg_class; ?>">
+<body class="bg-default">
     <div class="dashboard-wrapper">
         <!-- Sidebar -->
         <div class="sidebar">
+            <div class="sidebar-logo">
+                <img src="../assets/img/logo.jpeg" alt="Logo Sekolah" class="logo-dashboard">
+            </div>
             <div class="user-info">
                 <i class="bi bi-person-circle fs-1"></i>
-                <h4><?php echo isset($siswa['nama']) ? htmlspecialchars($siswa['nama']) : 'Nama tidak tersedia'; ?></h4>
-                <p>Kelas: <?php echo isset($siswa['kelas']) ? htmlspecialchars($siswa['kelas']) : 'Kelas tidak tersedia'; ?></p>
+                <h4><?php echo htmlspecialchars($siswa['nama']); ?></h4>
+                <p>NIS: <?php echo htmlspecialchars($siswa['NIS']); ?></p>
             </div>
             <a href="logout.php" class="btn logout-btn">
                 <i class="bi bi-box-arrow-right"></i> Logout
@@ -79,11 +62,12 @@ $bg_class = isset($siswa['jenis_kelamin']) ?
         <!-- Main Content -->
         <div class="main-content">
             <div class="welcome-alert">
-                <h4><i class="bi bi-emoji-smile"></i> Hai, <?php echo isset($siswa['nama']) ? htmlspecialchars($siswa['nama']) : 'Siswa'; ?> 👋</h4>
+                <h4><i class="bi bi-emoji-smile"></i> Hai, <?php echo htmlspecialchars($siswa['nama']); ?> 👋</h4>
                 <p class="mb-0">Selamat belajar!</p>
             </div>
 
             <div class="row">
+                <!-- Data Siswa -->
                 <div class="col-lg-8">
                     <div class="data-card">
                         <h5><i class="bi bi-people-fill"></i> Daftar Semua Siswa</h5>
@@ -93,7 +77,7 @@ $bg_class = isset($siswa['jenis_kelamin']) ?
                                     <tr>
                                         <th>No</th>
                                         <th>Nama Siswa</th>
-                                        <th>Kelas</th>
+                                        <th>NIS</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -104,7 +88,7 @@ $bg_class = isset($siswa['jenis_kelamin']) ?
                                             echo "<tr>";
                                             echo "<td>" . $no++ . "</td>";
                                             echo "<td>" . htmlspecialchars($row['nama']) . "</td>";
-                                            echo "<td>" . htmlspecialchars($row['kelas']) . "</td>";
+                                            echo "<td>" . htmlspecialchars($row['NIS']) . "</td>";
                                             echo "</tr>";
                                         }
                                     } else {
@@ -117,6 +101,7 @@ $bg_class = isset($siswa['jenis_kelamin']) ?
                     </div>
                 </div>
 
+                <!-- Data Guru -->
                 <div class="col-lg-4">
                     <div class="data-card">
                         <h5><i class="bi bi-person-badge-fill"></i> Daftar Guru</h5>
@@ -125,7 +110,7 @@ $bg_class = isset($siswa['jenis_kelamin']) ?
                                 <thead>
                                     <tr>
                                         <th>Nama</th>
-                                        <th>Mapel</th>
+                                        <th>NIP</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -134,7 +119,7 @@ $bg_class = isset($siswa['jenis_kelamin']) ?
                                         while ($row = mysqli_fetch_assoc($all_guru_result)) {
                                             echo "<tr>";
                                             echo "<td>" . htmlspecialchars($row['nama']) . "</td>";
-                                            echo "<td>" . htmlspecialchars($row['mata_pelajaran']) . "</td>";
+                                            echo "<td>" . htmlspecialchars($row['NIP']) . "</td>";
                                             echo "</tr>";
                                         }
                                     } else {
